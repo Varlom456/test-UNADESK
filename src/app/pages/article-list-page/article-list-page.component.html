@@ -1,0 +1,126 @@
+<section class="page-shell">
+  <div class="page-container page-card list-page">
+    <header class="list-page__header">
+      <div>
+        <h1 class="app-title">Аннотатор текста</h1>
+        <p class="app-subtitle">
+          Создавайте статьи, выделяйте фрагменты текста и сохраняйте аннотации
+          прямо в браузере.
+        </p>
+      </div>
+
+      <a
+        class="button-base button-primary list-page__create"
+        routerLink="/articles/new"
+      >
+        <span class="list-page__button-icon" aria-hidden="true">+</span>
+        Создать статью
+      </a>
+    </header>
+
+    @if (articles().length === 0) {
+      <div class="section-card empty-state">
+        <svg
+          class="empty-state__icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M7 3.75h7.5L19.5 8.8V20a1.25 1.25 0 0 1-1.25 1.25h-11A1.25 1.25 0 0 1 6 20V5A1.25 1.25 0 0 1 7.25 3.75Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M14.5 3.75V9h5"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M9 12.5h6M9 16h6"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <h2 class="list-page__empty-title">Нет статей</h2>
+        <p class="app-subtitle list-page__empty-text">
+          Создайте первую статью, чтобы начать работу с аннотациями и выделением
+          текста.
+        </p>
+        <a
+          class="button-base button-primary list-page__empty-action"
+          routerLink="/articles/new"
+          >Создать</a
+        >
+      </div>
+    } @else {
+      <div class="list-page__grid">
+        @for (article of articles(); track article.id) {
+          <article class="section-card article-card">
+            <div class="article-card__body">
+              <div class="article-card__head">
+                <h2 class="article-card__title">{{ article.title }}</h2>
+                <span class="meta-pill"
+                  >{{ article.annotations.length }} аннотаций</span
+                >
+              </div>
+
+              <p class="article-card__excerpt">{{ article.content }}</p>
+
+              <div class="article-card__meta">
+                Обновлено: {{ formatDate(article.updatedAt) }}
+              </div>
+
+              <div class="action-row article-card__actions">
+                <a
+                  class="button-base button-primary article-card__open"
+                  [routerLink]="['/articles', article.id]"
+                  >Открыть</a
+                >
+                <a
+                  class="button-base button-secondary icon-button"
+                  [routerLink]="['/articles', article.id, 'edit']"
+                  aria-label="Редактировать статью"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M4 20h4l9.75-9.75-4-4L4 16v4Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="m12.75 5.25 4 4"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </a>
+                <button
+                  class="button-base button-danger icon-button"
+                  type="button"
+                  aria-label="Удалить статью"
+                  (click)="handleDelete(article.id)"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M5 7.5h14M9.5 3.75h5M9 10.5v6M15 10.5v6M8 20.25h8a1.25 1.25 0 0 0 1.25-1.25V7.5H6.75V19A1.25 1.25 0 0 0 8 20.25Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

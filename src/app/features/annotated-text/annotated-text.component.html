@@ -1,0 +1,18 @@
+<div #contentRoot class="annotated-text" (mouseup)="handleMouseUp()">
+  @for (segment of segments(); track trackSegment($index, segment)) {
+    @if (segment.kind === "annotation" && segment.annotation; as annotation) {
+      <span
+        class="annotation-mark"
+        [style.--annotation-color]="annotation.color"
+        [style.--annotation-color-soft]="toSoftColor(annotation.color)"
+        (mouseenter)="handleAnnotationMouseEnter($event, annotation)"
+        (mousemove)="handleAnnotationMouseMove($event, annotation)"
+        (mouseleave)="handleAnnotationMouseLeave()"
+      >
+        {{ segment.text }}
+      </span>
+    } @else {
+      <span>{{ segment.text }}</span>
+    }
+  }
+</div>

@@ -1,0 +1,23 @@
+.annotated-text {
+  color: #1f2937;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+  font-size: 1rem;
+}
+
+.annotation-mark {
+  cursor: pointer;
+  border-bottom: 3px solid var(--annotation-color);
+  background: linear-gradient(
+    180deg,
+    transparent 0 38%,
+    var(--annotation-color-soft) 38% 100%
+  );
+  transition: filter 140ms ease;
+}
+
+.annotation-mark:hover {
+  filter: brightness(0.98);
+}

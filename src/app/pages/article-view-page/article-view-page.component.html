@@ -1,0 +1,207 @@
+@if (article(); as article) {
+  <section class="page-shell">
+    <div class="page-container viewer-page">
+      <div class="page-card viewer-page__card">
+        <header class="viewer-page__header">
+          <a
+            class="button-base button-ghost viewer-page__back"
+            routerLink="/articles"
+          >
+            <span aria-hidden="true">←</span>
+            Назад к списку
+          </a>
+
+          <div class="action-row viewer-page__header-actions">
+            <a
+              class="button-base button-secondary"
+              [routerLink]="['/articles', article.id, 'edit']"
+              >Редактировать</a
+            >
+            <span class="meta-pill"
+              >Аннотаций: {{ article.annotations.length }}</span
+            >
+          </div>
+        </header>
+
+        <div class="viewer-page__hero">
+          <div>
+            <h1 class="app-title viewer-page__title">{{ article.title }}</h1>
+            <p class="app-subtitle">
+              Обновлено: {{ formatDate(article.updatedAt) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="status-banner status-banner--info viewer-page__hint">
+          <div>
+            <strong>Как добавить аннотацию:</strong>
+            выделите мышью любой фрагмент текста. Рядом с выделением появится
+            компактная панель с выбором цвета и полем для заметки.
+          </div>
+        </div>
+
+        @if (successMessage()) {
+          <div
+            class="status-banner status-banner--success viewer-page__message"
+          >
+            <div>{{ successMessage() }}</div>
+          </div>
+        }
+
+        <div class="viewer-page__content section-card">
+          <app-annotated-text
+            [content]="article.content"
+            [annotations]="article.annotations"
+            (selectionCreated)="handleSelectionCreated($event)"
+            (selectionCleared)="handleSelectionCleared()"
+            (annotationHovered)="handleAnnotationHovered($event)"
+            (annotationHoverEnded)="handleAnnotationHoverEnded()"
+          ></app-annotated-text>
+        </div>
+      </div>
+
+      @if (article.annotations.length > 0) {
+        <aside class="section-card viewer-page__sidebar">
+          <div class="viewer-page__sidebar-head">
+            <h2>Список аннотаций</h2>
+            <span class="meta-pill">{{ article.annotations.length }}</span>
+          </div>
+
+          <div class="viewer-page__annotations">
+            @for (annotation of article.annotations; track annotation.id) {
+              <article class="viewer-page__annotation-card">
+                <div
+                  class="viewer-page__annotation-color"
+                  [style.background]="annotation.color"
+                ></div>
+
+                <div class="viewer-page__annotation-body">
+                  <p class="viewer-page__annotation-text">
+                    &ldquo;{{ annotation.selectedText }}&rdquo;
+                  </p>
+                  <p class="viewer-page__annotation-note">
+                    {{ annotation.note }}
+                  </p>
+                </div>
+
+                <button
+                  class="button-base button-danger icon-button viewer-page__annotation-delete"
+                  type="button"
+                  (click)="handleDeleteAnnotation(annotation.id)"
+                  aria-label="Удалить аннотацию"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M5 7.5h14M9.5 3.75h5M9 10.5v6M15 10.5v6M8 20.25h8a1.25 1.25 0 0 0 1.25-1.25V7.5H6.75V19A1.25 1.25 0 0 0 8 20.25Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </article>
+            }
+          </div>
+        </aside>
+      }
+
+      @if (pendingSelection(); as selection) {
+        <div
+          class="viewer-page__composer"
+          [style.left.px]="selection.panelLeft"
+          [style.top.px]="selection.panelTop"
+        >
+          <div class="viewer-page__composer-card">
+            <div class="viewer-page__composer-head">
+              <h2>Новая аннотация</h2>
+              <button
+                class="button-base button-ghost viewer-page__composer-close"
+                type="button"
+                (click)="closeComposer()"
+              >
+                Отмена
+              </button>
+            </div>
+
+            <div class="viewer-page__selected-text">
+              <span class="field-label">Выделенный текст</span>
+              <p>&ldquo;{{ selection.selectedText }}&rdquo;</p>
+            </div>
+
+            <div class="viewer-page__color-picker">
+              <span class="field-label">Цвет выделения</span>
+              <div class="viewer-page__color-options">
+                @for (color of colors; track color.value) {
+                  <button
+                    class="viewer-page__color-button"
+                    type="button"
+                    [class.viewer-page__color-button--active]="
+                      selectedColor() === color.value
+                    "
+                    [style.background]="color.value"
+                    [attr.aria-label]="color.label"
+                    (click)="selectedColor.set(color.value)"
+                  ></button>
+                }
+              </div>
+            </div>
+
+            <label class="form-field">
+              <span class="field-label">Текст аннотации</span>
+              <textarea
+                class="field-control viewer-page__composer-textarea"
+                [ngModel]="annotationNote()"
+                (ngModelChange)="annotationNote.set($event)"
+                placeholder="Введите примечание к выделенному фрагменту..."
+              ></textarea>
+            </label>
+
+            @if (errorMessage()) {
+              <div
+                class="status-banner status-banner--error viewer-page__composer-error"
+              >
+                <div>{{ errorMessage() }}</div>
+              </div>
+            }
+
+            <div class="action-row viewer-page__composer-actions">
+              <button
+                class="button-base button-primary"
+                type="button"
+                (click)="saveAnnotation()"
+              >
+                Сохранить аннотацию
+              </button>
+              <button
+                class="button-base button-secondary"
+                type="button"
+                (click)="closeComposer()"
+              >
+                Отмена
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (tooltip(); as tooltipState) {
+        <div
+          class="viewer-page__tooltip"
+          [style.left.px]="tooltipState.left"
+          [style.top.px]="tooltipState.top"
+        >
+          <p class="viewer-page__tooltip-note">
+            {{ tooltipState.annotation.note }}
+          </p>
+        </div>
+      }
+    </div>
+  </section>
+} @else {
+  <section class="page-shell">
+    <div class="page-container viewer-page__loading">
+      Статья не найдена или была удалена.
+    </div>
+  </section>
+}
